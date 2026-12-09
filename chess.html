@@ -102,7 +102,11 @@
       line-height: 1;
       transition: transform 0.12s ease;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
-      pointer-events: none;
+      cursor: grab;
+    }
+
+    .piece:active {
+      cursor: grabbing;
     }
 
     .piece.white {
@@ -307,10 +311,10 @@
 <body>
 
 <div class="game-container">
-  <!-- 8x8 Chess Board with all 64 Squares and 32 Starting Chess Pieces -->
+  <!-- All 64 Chess Board Boxes & All 32 Starting Chess Pieces -->
   <div class="board-wrapper">
     <div id="board">
-      <!-- Rank 8 (Black Back Rank) -->
+      <!-- Row 0 (Rank 8) -->
       <div class="square light" data-r="0" data-c="0"><span class="coord-rank">8</span><span class="piece black">♜</span></div>
       <div class="square dark"  data-r="0" data-c="1"><span class="piece black">♞</span></div>
       <div class="square light" data-r="0" data-c="2"><span class="piece black">♝</span></div>
@@ -320,7 +324,7 @@
       <div class="square light" data-r="0" data-c="6"><span class="piece black">♞</span></div>
       <div class="square dark"  data-r="0" data-c="7"><span class="piece black">♜</span></div>
 
-      <!-- Rank 7 (Black Pawns) -->
+      <!-- Row 1 (Rank 7) -->
       <div class="square dark"  data-r="1" data-c="0"><span class="coord-rank">7</span><span class="piece black">♟</span></div>
       <div class="square light" data-r="1" data-c="1"><span class="piece black">♟</span></div>
       <div class="square dark"  data-r="1" data-c="2"><span class="piece black">♟</span></div>
@@ -330,7 +334,7 @@
       <div class="square dark"  data-r="1" data-c="6"><span class="piece black">♟</span></div>
       <div class="square light" data-r="1" data-c="7"><span class="piece black">♟</span></div>
 
-      <!-- Rank 6 -->
+      <!-- Row 2 (Rank 6) -->
       <div class="square light" data-r="2" data-c="0"><span class="coord-rank">6</span></div>
       <div class="square dark"  data-r="2" data-c="1"></div>
       <div class="square light" data-r="2" data-c="2"></div>
@@ -340,7 +344,7 @@
       <div class="square light" data-r="2" data-c="6"></div>
       <div class="square dark"  data-r="2" data-c="7"></div>
 
-      <!-- Rank 5 -->
+      <!-- Row 3 (Rank 5) -->
       <div class="square dark"  data-r="3" data-c="0"><span class="coord-rank">5</span></div>
       <div class="square light" data-r="3" data-c="1"></div>
       <div class="square dark"  data-r="3" data-c="2"></div>
@@ -350,6 +354,5 @@
       <div class="square dark"  data-r="3" data-c="6"></div>
       <div class="square light" data-r="3" data-c="7"></div>
 
-      <!-- Rank 4 -->
+      <!-- Row 4 (Rank 4) -->
       <div class="square light" data-r="4" data-c="0"><span class="coord-rank">4</span></div>
-      <div class="square dark"  data-r="4" data-c="1"></div>
