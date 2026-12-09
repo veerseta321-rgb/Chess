@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg-gradient: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
-      --panel-bg: rgba(30, 41, 59, 0.7);
+      --panel-bg: rgba(30, 41, 59, 0.72);
       --panel-border: rgba(255, 255, 255, 0.1);
       --light-sq: #ebecd0;
       --dark-sq: #739552;
       --selected-sq: rgba(255, 255, 51, 0.65);
       --last-move: rgba(246, 246, 105, 0.45);
-      --check-sq: radial-gradient(circle, rgba(239,68,68,0.9) 0%, rgba(239,68,68,0.2) 70%, transparent 100%);
+      --check-sq: radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(239, 68, 68, 0.25) 70%, transparent 100%);
       --accent: #10b981;
       --accent-hover: #059669;
       --text-main: #f8fafc;
@@ -68,7 +68,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: min(46px, 7.5vw);
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
@@ -96,18 +95,19 @@
       background-image: var(--check-sq);
     }
 
-    .piece {
+    .piece-svg {
+      width: 82%;
+      height: 82%;
       position: relative;
       z-index: 2;
-      line-height: 1;
       transition: transform 0.12s ease;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
     }
 
-    .piece.white { color: #ffffff; -webkit-text-stroke: 1.2px #1e293b; }
-    .piece.black { color: #1e293b; -webkit-text-stroke: 0.5px #0f172a; }
-
-    .square:hover .piece { transform: scale(1.06); }
+    .square:hover .piece-svg {
+      transform: scale(1.06);
+    }
 
     /* Legal move indicators */
     .legal-move::after {
@@ -196,6 +196,7 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
     }
 
     .dot.thinking {
@@ -228,15 +229,22 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
     }
 
     .captured-list {
       min-height: 24px;
-      font-size: 20px;
-      letter-spacing: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .captured-list svg {
+      width: 20px;
+      height: 20px;
     }
 
     .controls {
@@ -342,56 +350,14 @@
 </div>
 
 <script>
-  const GLYPHS = {
-    wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
-    bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
-  };
+  // Crisp SVG Vector Chess Pieces (Wikimedia Cburnett style)
+  function getPieceSVG(code) {
+    const isWhite = code[0] === "w";
+    const type = code[1];
+    const fill = isWhite ? "#ffffff" : "#1e293b";
+    const stroke = isWhite ? "#1e293b" : "#0f172a";
+    const detailStroke = isWhite ? "#1e293b" : "#cbd5e1";
 
-  const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
-
-  // Positional bonuses for White (mirrored vertically for Black)
-  const PST = {
-    P: [
-      [ 0,  0,  0,  0,  0,  0,  0,  0],
-      [50, 50, 50, 50, 50, 50, 50, 50],
-      [10, 10, 20, 30, 30, 20, 10, 10],
-      [ 5,  5, 10, 25, 25, 10,  5,  5],
-      [ 0,  0,  0, 20, 20,  0,  0,  0],
-      [ 5, -5,-10,  0,  0,-10, -5,  5],
-      [ 5, 10, 10,-20,-20, 10, 10,  5],
-      [ 0,  0,  0,  0,  0,  0,  0,  0]
-    ],
-    N: [
-      [-50,-40,-30,-30,-30,-30,-40,-50],
-      [-40,-20,  0,  0,  0,  0,-20,-40],
-      [-30,  0, 10, 15, 15, 10,  0,-30],
-      [-30,  5, 15, 20, 20, 15,  5,-30],
-      [-30,  0, 15, 20, 20, 15,  0,-30],
-      [-30,  5, 10, 15, 15, 10,  5,-30],
-      [-40,-20,  0,  5,  5,  0,-20,-40],
-      [-50,-40,-30,-30,-30,-30,-40,-50]
-    ],
-    B: [
-      [-20,-10,-10,-10,-10,-10,-10,-20],
-      [-10,  0,  0,  0,  0,  0,  0,-10],
-      [-10,  0,  5, 10, 10,  5,  0,-10],
-      [-10,  5,  5, 10, 10,  5,  5,-10],
-      [-10,  0, 10, 10, 10, 10,  0,-10],
-      [-10, 10, 10, 10, 10, 10, 10,-10],
-      [-10,  5,  0,  0,  0,  0,  5,-10],
-      [-20,-10,-10,-10,-10,-10,-10,-20]
-    ],
-    R: [
-      [ 0,  0,  0,  0,  0,  0,  0,  0],
-      [ 5, 10, 10, 10, 10, 10, 10,  5],
-      [-5,  0,  0,  0,  0,  0,  0, -5],
-      [-5,  0,  0,  0,  0,  0,  0, -5],
-      [-5,  0,  0,  0,  0,  0,  0, -5],
-      [-5,  0,  0,  0,  0,  0,  0, -5],
-      [-5,  0,  0,  0,  0,  0,  0, -5],
-      [ 0,  0,  0,  5,  5,  0,  0,  0]
-    ],
-    Q: [
-      [-20,-10,-10, -5, -5,-10,-10,-20],
-      [-10,  0,  0,  0,  0,  0,  0,-10],
-      [-10,  0,  5,  5,  5,  5,  0,-10],
+    const svgs = {
+      P: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      R: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke="${detailStroke}" stroke-width="1.4"/></g></svg>`,
