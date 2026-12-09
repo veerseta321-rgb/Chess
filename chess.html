@@ -105,23 +105,10 @@
       cursor: grab;
     }
 
-    .piece:active {
-      cursor: grabbing;
-    }
-
-    .piece.white {
-      color: #ffffff;
-      -webkit-text-stroke: 1.2px #1e293b;
-    }
-
-    .piece.black {
-      color: #1e293b;
-      -webkit-text-stroke: 0.5px #0f172a;
-    }
-
-    .square:hover .piece {
-      transform: scale(1.07);
-    }
+    .piece:active { cursor: grabbing; }
+    .piece.white { color: #ffffff; -webkit-text-stroke: 1.2px #1e293b; }
+    .piece.black { color: #1e293b; -webkit-text-stroke: 0.5px #0f172a; }
+    .square:hover .piece { transform: scale(1.07); }
 
     .legal-move::after {
       content: "";
@@ -297,7 +284,10 @@
       color: #064e3b;
     }
 
-    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
 
     .btn-secondary {
       background: rgba(255, 255, 255, 0.08);
@@ -305,54 +295,91 @@
       border: 1px solid var(--panel-border);
     }
 
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
   </style>
 </head>
 <body>
+  <div class="game-container">
+    <div class="board-wrapper">
+      <div id="board"></div>
+    </div>
 
-<div class="game-container">
-  <!-- All 64 Chess Board Boxes & All 32 Starting Chess Pieces -->
-  <div class="board-wrapper">
-    <div id="board">
-      <!-- Row 0 (Rank 8) -->
-      <div class="square light" data-r="0" data-c="0"><span class="coord-rank">8</span><span class="piece black">♜</span></div>
-      <div class="square dark"  data-r="0" data-c="1"><span class="piece black">♞</span></div>
-      <div class="square light" data-r="0" data-c="2"><span class="piece black">♝</span></div>
-      <div class="square dark"  data-r="0" data-c="3"><span class="piece black">♛</span></div>
-      <div class="square light" data-r="0" data-c="4"><span class="piece black">♚</span></div>
-      <div class="square dark"  data-r="0" data-c="5"><span class="piece black">♝</span></div>
-      <div class="square light" data-r="0" data-c="6"><span class="piece black">♞</span></div>
-      <div class="square dark"  data-r="0" data-c="7"><span class="piece black">♜</span></div>
+    <aside class="sidebar">
+      <div class="header">
+        <h1>Grandmaster Chess</h1>
+        <div class="status-badge">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">White to move</span>
+        </div>
+      </div>
 
-      <!-- Row 1 (Rank 7) -->
-      <div class="square dark"  data-r="1" data-c="0"><span class="coord-rank">7</span><span class="piece black">♟</span></div>
-      <div class="square light" data-r="1" data-c="1"><span class="piece black">♟</span></div>
-      <div class="square dark"  data-r="1" data-c="2"><span class="piece black">♟</span></div>
-      <div class="square light" data-r="1" data-c="3"><span class="piece black">♟</span></div>
-      <div class="square dark"  data-r="1" data-c="4"><span class="piece black">♟</span></div>
-      <div class="square light" data-r="1" data-c="5"><span class="piece black">♟</span></div>
-      <div class="square dark"  data-r="1" data-c="6"><span class="piece black">♟</span></div>
-      <div class="square light" data-r="1" data-c="7"><span class="piece black">♟</span></div>
+      <div class="captured-section">
+        <div class="player-box">
+          <div class="player-title">
+            <span>Black Captured</span>
+            <span id="blackAdvantage"></span>
+          </div>
+          <div id="capturedByBlack" class="captured-list"></div>
+        </div>
+        <div class="player-box">
+          <div class="player-title">
+            <span>White Captured</span>
+            <span id="whiteAdvantage"></span>
+          </div>
+          <div id="capturedByWhite" class="captured-list"></div>
+        </div>
+      </div>
 
-      <!-- Row 2 (Rank 6) -->
-      <div class="square light" data-r="2" data-c="0"><span class="coord-rank">6</span></div>
-      <div class="square dark"  data-r="2" data-c="1"></div>
-      <div class="square light" data-r="2" data-c="2"></div>
-      <div class="square dark"  data-r="2" data-c="3"></div>
-      <div class="square light" data-r="2" data-c="4"></div>
-      <div class="square dark"  data-r="2" data-c="5"></div>
-      <div class="square light" data-r="2" data-c="6"></div>
-      <div class="square dark"  data-r="2" data-c="7"></div>
+      <div class="controls">
+        <label>
+          AI Difficulty
+          <select id="difficultySelect">
+            <option value="1">Casual (Depth 1)</option>
+            <option value="2" selected>Club Player (Depth 2)</option>
+            <option value="3">Grandmaster (Depth 3)</option>
+          </select>
+        </label>
+        <div class="btn-group">
+          <button id="undoBtn" class="btn-secondary" type="button">Undo</button>
+          <button id="newGameBtn" class="btn-primary" type="button">New Game</button>
+        </div>
+      </div>
+    </aside>
+  </div>
 
-      <!-- Row 3 (Rank 5) -->
-      <div class="square dark"  data-r="3" data-c="0"><span class="coord-rank">5</span></div>
-      <div class="square light" data-r="3" data-c="1"></div>
-      <div class="square dark"  data-r="3" data-c="2"></div>
-      <div class="square light" data-r="3" data-c="3"></div>
-      <div class="square dark"  data-r="3" data-c="4"></div>
-      <div class="square light" data-r="3" data-c="5"></div>
-      <div class="square dark"  data-r="3" data-c="6"></div>
-      <div class="square light" data-r="3" data-c="7"></div>
+  <script>
+    const PIECES = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
 
-      <!-- Row 4 (Rank 4) -->
-      <div class="square light" data-r="4" data-c="0"><span class="coord-rank">4</span></div>
+    const VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+    const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+    const boardEl = document.getElementById("board");
+    const statusTextEl = document.getElementById("statusText");
+    const statusDotEl = document.getElementById("statusDot");
+    const capturedByBlackEl = document.getElementById("capturedByBlack");
+    const capturedByWhiteEl = document.getElementById("capturedByWhite");
+    const whiteAdvantageEl = document.getElementById("whiteAdvantage");
+    const blackAdvantageEl = document.getElementById("blackAdvantage");
+    const difficultySelect = document.getElementById("difficultySelect");
+    const undoBtn = document.getElementById("undoBtn");
+    const newGameBtn = document.getElementById("newGameBtn");
+
+    let state = null;
+    let history = [];
+    let selectedSquare = null;
+    let legalMovesForSelected = [];
+    let aiTimer = null;
+    let gameOver = false;
+
+    function createInitialState() {
+      return {
+        board: [
+          ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
+          ["bP", "bP", "bP", "bP", "bP", "bP", "bP", "bP"],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
